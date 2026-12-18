@@ -2,6 +2,8 @@ package com.securefromscratch.busybee.controllers;
 
 import com.securefromscratch.busybee.safety.Name;
 import com.securefromscratch.busybee.storage.Task;
+import com.securefromscratch.busybee.safety.TaskDescription;
+import com.securefromscratch.busybee.safety.TaskName;
 import com.securefromscratch.busybee.storage.TasksStorage;
 import org.apache.commons.collections4.CollectionUtils;
 import org.apache.commons.collections4.Transformer;
@@ -16,6 +18,10 @@ import java.io.IOException;
 import java.util.Collection;
 import java.util.List;
 import java.util.UUID;
+
+import java.time.LocalDate;
+import java.time.LocalTime;
+import java.util.Objects;
 
 @RestController
 @CrossOrigin(origins = "null")
@@ -54,6 +60,12 @@ public class TasksController {
     // Expected Response: { "success": true/false }
     @PostMapping("/done")
     public ResponseEntity<MarkAsDoneResponse> markTaskDone(@RequestBody MarkTaskDoneRequest request) {
+        // Validate the request to ensure that the task ID is not null. If it is null, return a bad request response.
+        if (request == null || request.taskid() == null) {
+            return ResponseEntity.badRequest().body(new MarkAsDoneResponse(false));
+        }
+        // Attempt to mark the task as done using the provided task ID. If successful, return a success response.
+        // If an error occurs, log the error and return an internal server error response.
         try {
             m_tasks.markDone(request.taskid());
             return ResponseEntity.ok().body(new MarkAsDoneResponse(true));
@@ -73,18 +85,59 @@ public class TasksController {
     // }
     // Expected Response: { "taskid": "<uuid>" }
 
-    public record CreateTaskRequest(String name, String desc, LocalDate dueDate, LocalTime dueTime, List<String> responsibilityOf) {}
+    private static final int MAX_RESPONSIBLE_USERS = 20;
+
+    public record CreateTaskRequest(
+            TaskName name,
+            TaskDescription desc,
+            LocalDate dueDate,
+            LocalTime dueTime,
+            List<Name> responsibilityOf
+    ) {}
+
     public record CreateTaskResponse(UUID taskid) {}
 
     @PostMapping("/create")
     public ResponseEntity<CreateTaskResponse> createTask(@RequestBody CreateTaskRequest request) {
-        UUID taskId;
+        // The following checks ensure that the request is valid and that all required fields are present and correctly formatted.
+        //  If any of these checks fail, a bad request response is returned.
+        if (request == null
+                || request.name() == null
+                || request.desc() == null
+                || request.responsibilityOf() == null
+                || request.responsibilityOf().isEmpty()
+                || request.responsibilityOf().size() > MAX_RESPONSIBLE_USERS
+                || request.responsibilityOf().stream().anyMatch(Objects::isNull)) { //Any matching nulls in the list of responsible users will cause a bad request response
+            return ResponseEntity.badRequest().body(new CreateTaskResponse(null));
+        }
+
+        // The following check ensures that if a due time is provided, a due date must also be provided.
+        if (request.dueDate() == null && request.dueTime() != null) {
+            return ResponseEntity.badRequest().body(new CreateTaskResponse(null));
+        } 
+
+        // Extract the values from the request object, converting them to the appropriate types.
+        // Now It is safe to use the values from the request object, as they have been validated and are guaranteed to be non-null and correctly formatted.
+        String name = request.name().get();
+        String desc = request.desc().get();
+        String[] responsibilityOf = request.responsibilityOf().stream()
+                .map(Name::get)
+                .toArray(String[]::new); // Convert the list of responsible users to an array of strings
+
+        // Attempt to create the task using the extracted values. If successful, return the task ID in the response.
         try {
-            taskId = m_tasks.add(request.name(), request.desc(), request.dueDate(), request.dueTime(), request.responsibilityOf());
+            UUID taskId;
+            if (request.dueDate() == null) {
+                taskId = m_tasks.add(name, desc, responsibilityOf);
+            } else if (request.dueTime() == null) {
+                taskId = m_tasks.add(name, desc, request.dueDate(), responsibilityOf);
+            } else {
+                taskId = m_tasks.add(name, desc, request.dueDate(), request.dueTime(), responsibilityOf);
+            }
             return ResponseEntity.ok().body(new CreateTaskResponse(taskId));
         } catch (IOException e) {
-            e.printStackTrace();
-            LOGGER.error("Failed to create task: ", request, e);  //We log the request object here, but it only contains non-sensitive information
+            LOGGER.error("Failed to create task", request, e); //We log the request object here, but it only contains non-sensitive data
+            // (task name, description, and responsible users), so it's safe to log
             return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(new CreateTaskResponse(null));
         }
     }
