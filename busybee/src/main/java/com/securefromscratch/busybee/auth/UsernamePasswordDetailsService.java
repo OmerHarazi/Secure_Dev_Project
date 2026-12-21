@@ -19,9 +19,9 @@ public class UsernamePasswordDetailsService implements UserDetailsService {
 
         // Map User entity to Spring Security's UserDetails
         return org.springframework.security.core.userdetails.User
-                .withUsername("Yariv")
-                .password("$2a$10$edWpneV.CBg7s2Gl.slQ7e4NfmNE6502X0HNhkIrNe3b/kWZotUGO") // Encrypted password
-                .roles("USER") // Role(s) of the user
+                .withUsername(username)
+                .password(m_usersStorage.findByUsername(username).get().getHashedPassword())
+                .roles("USER")
                 .build();
     }
 

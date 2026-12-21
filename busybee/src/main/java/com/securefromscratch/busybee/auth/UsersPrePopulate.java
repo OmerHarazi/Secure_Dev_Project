@@ -14,11 +14,9 @@ public class UsersPrePopulate {
     @Bean
     CommandLineRunner createUser(UsersStorage usersStorage, PasswordEncoder passwordEncoder) {
         return args -> {
-            String username = "Yariv";
-            // TODO: The password MUST NOT be left empty!
-            String plainPassword = "";
-            // TODO: encode the password
-            String encodedPassword = "";
+            String username = "Omer";
+            String plainPassword = "1234";
+            String encodedPassword = passwordEncoder.encode(plainPassword);
 
             UserAccount newAccount = usersStorage.createUser(username, encodedPassword);
 

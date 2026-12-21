@@ -1,8 +1,8 @@
-package com.securefromscratch.Tasks.controllers;
+package com.securefromscratch.busybee.controllers;
 
-import com.securefromscratch.Tasks.auth.UsernamePasswordDetailsService;
-import com.securefromscratch.Tasks.safety.Password;
-import com.securefromscratch.Tasks.safety.UserName;
+import com.securefromscratch.busybee.auth.UsernamePasswordDetailsService;
+import com.securefromscratch.busybee.safety.Name;//password
+import com.securefromscratch.busybee.safety.Name;//username
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.Valid;
@@ -34,7 +34,7 @@ public class UsersController {
         return ResponseEntity.ok(new CsrfTokenResponse(token.getToken(), token.toString(), token.getHeaderName(), token.getParameterName()));
     }
 
-    public record NewUserCreationFields(@NotNull UserName username, @NotNull Password password) {}
+    public record NewUserCreationFields(@NotNull Name username, @NotNull Name password) {}
     public record ErrorCreatingUser(String error) {}
     public record UserCreationSuccess(String redirectTo) {}
 

@@ -25,6 +25,7 @@ public class SecurityConfig {
         http
             .authorizeHttpRequests(auth -> auth
                     .requestMatchers("/h2-console/**", "/webjars/**", "/favicon.ico", "/acceptance/**", "/public/**").permitAll()
+                    .requestMatchers("/", "/index.html").permitAll() // Allow access to the index page
                     .anyRequest().authenticated() // Protect all routes
             )
             .formLogin(form -> form
@@ -42,8 +43,8 @@ public class SecurityConfig {
         return http.build();
     }
 
-    @Bean
+    /*@Bean
     public AuthenticationManager authenticationManager(AuthenticationConfiguration authConfig) throws Exception {
         return authConfig.getAuthenticationManager();
-    }
+    }*/
 }

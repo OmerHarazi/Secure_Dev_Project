@@ -15,7 +15,7 @@ public class UsersStorage {
 
     public UserAccount createUser(String username, String password) {
         UserAccount newAccount = new UserAccount(username, password);
-        // TODO: Add user to map
+        m_users.put(username, newAccount);
 
         return newAccount;
     }

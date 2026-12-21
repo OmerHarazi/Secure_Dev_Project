@@ -6,9 +6,8 @@ public class UserAccount {
     private boolean enabled = true;
 
     public UserAccount(String username, String hashedPassword) {
-        // TODO: Assign username, hashedPassword
-        this.username = "Yariv";
-        this.hashedPassword = "$2a$10$edWpneV.CBg7s2Gl.slQ7e4NfmNE6502X0HNhkIrNe3b/kWZotUGO";
+        this.username = username;
+        this.hashedPassword = hashedPassword;
     }
 
     public String getUsername() {
