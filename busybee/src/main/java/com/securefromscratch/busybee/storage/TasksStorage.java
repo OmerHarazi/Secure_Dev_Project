@@ -21,6 +21,18 @@ public class TasksStorage {
     public List<Task> getAll() {
         return Collections.unmodifiableList(m_tasks);
     }
+    public List<Task> getForUser(String username) {
+        if (username == null) {
+            return Collections.unmodifiableList(m_tasks);
+        }
+        List<Task> userTasks = new ArrayList<>();
+        for (Task t : m_tasks) {
+            if (t.createdBy().equals(username) || Arrays.asList(t.responsibilityOf()).contains(username)) {
+                userTasks.add(t);
+            }
+        }
+        return Collections.unmodifiableList(userTasks);
+    }
 
     public UUID add(String name, String desc, String[] responsibilityOf) throws IOException {
         Task newTask = new Task(name, desc, "Yariv", responsibilityOf);

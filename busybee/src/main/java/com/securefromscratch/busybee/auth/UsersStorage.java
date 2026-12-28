@@ -13,8 +13,8 @@ public class UsersStorage {
         return Optional.ofNullable(m_users.get(username));
     }
 
-    public UserAccount createUser(String username, String password) {
-        UserAccount newAccount = new UserAccount(username, password);
+    public UserAccount createUser(String username, String password, String role) {
+        UserAccount newAccount = new UserAccount(username, password, role);
         m_users.put(username, newAccount);
 
         return newAccount;

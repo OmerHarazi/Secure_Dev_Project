@@ -10,6 +10,8 @@ import org.apache.commons.collections4.Transformer;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -22,6 +24,7 @@ import java.util.UUID;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.Objects;
+import java.security.Principal;
 
 @RestController
 @CrossOrigin(origins = "null")
@@ -47,8 +50,9 @@ public class TasksController {
     //    }, ...
     // ]
     @GetMapping("/tasks")
-    public Collection<TaskOut> getTasks() {
-        List<Task> allTasks = m_tasks.getAll();
+    public Collection<TaskOut> getTasks(Principal principal) {
+        String username = principal == null ? null : principal.getName();
+        List<Task> allTasks = m_tasks.getForUser(username);
         Transformer<Task, TaskOut> transformer = t-> TaskOut.fromTask((Task)t);
         return CollectionUtils.collect(allTasks, transformer);
     }
@@ -98,7 +102,12 @@ public class TasksController {
     public record CreateTaskResponse(UUID taskid) {}
 
     @PostMapping("/create")
-    public ResponseEntity<CreateTaskResponse> createTask(@RequestBody CreateTaskRequest request) {
+    public ResponseEntity<CreateTaskResponse> createTask(@RequestBody CreateTaskRequest request, SecurityContextHolder secHolder) {
+        // Get the authorities of the currently authenticated user from the security context. This is used to determine if the user has the necessary permissions to create a task.
+        Collection<? extends GrantedAuthority> authorities = SecurityContextHolder.getContext().getAuthentication().getAuthorities();
+        for (GrantedAuthority authority : authorities) {
+            System.out.println("Authority: " + authority.getAuthority());
+        }
         // The following checks ensure that the request is valid and that all required fields are present and correctly formatted.
         //  If any of these checks fail, a bad request response is returned.
         if (request == null

@@ -14,11 +14,17 @@ public class UsersPrePopulate {
     @Bean
     CommandLineRunner createUser(UsersStorage usersStorage, PasswordEncoder passwordEncoder) {
         return args -> {
-            String username = "Omer";
-            String plainPassword = "1234";
-            String encodedPassword = passwordEncoder.encode(plainPassword);
+            createUser("Yariv","1234", "PAID", usersStorage, passwordEncoder);
+            createUser("Or","1234", "ADMIN", usersStorage, passwordEncoder);
+            createUser("Eyal", "1234", "TRAIL", usersStorage, passwordEncoder);
+        };
+    }
 
-            UserAccount newAccount = usersStorage.createUser(username, encodedPassword);
+    private void createUser(String username, String plainPassword, String role, UsersStorage usersStorage, PasswordEncoder passwordEncoder) {
+        String encodedPassword = passwordEncoder.encode(plainPassword);
+
+        UserAccount newAccount = usersStorage.createUser(username, encodedPassword, role);
+
 
             System.out.print("User created: ");
             System.out.println(newAccount.getUsername());
@@ -26,6 +32,7 @@ public class UsersPrePopulate {
             System.out.println(plainPassword);
             System.out.println("Hashed Password: ");
             System.out.println(newAccount.getHashedPassword());
+            System.out.println("Role: ");
+            System.out.println(newAccount.getRole());
         };
     }
-}

@@ -15,17 +15,17 @@ public class UsernamePasswordDetailsService implements UserDetailsService {
 
     @Override
     public UserDetails loadUserByUsername(String username) throws UsernameNotFoundException {
-        // TODO: Fetch user from storage, map details to Spring Security's user
-
+        UserAccount userAccount = m_usersStorage.findByUsername(username)
+                .orElseThrow(() -> new UsernameNotFoundException("User not found: " + username));
         // Map User entity to Spring Security's UserDetails
         return org.springframework.security.core.userdetails.User
-                .withUsername(username)
-                .password(m_usersStorage.findByUsername(username).get().getHashedPassword())
-                .roles("USER")
+                .withUsername(userAccount.getUsername())
+                .password(userAccount.getHashedPassword())
+                .roles(userAccount.getRole())
                 .build();
     }
 
-    public void createUser(String username, String password) {
-        m_usersStorage.createUser(username, password);
+    public void createUser(String username, String password, String role) {
+        m_usersStorage.createUser(username, password, role);
     }
 }

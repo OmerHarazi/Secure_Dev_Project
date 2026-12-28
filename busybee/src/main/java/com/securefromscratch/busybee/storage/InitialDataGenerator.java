@@ -40,7 +40,7 @@ public class InitialDataGenerator {
                         "Winter is Coming",
                         LocalDate.now().plusDays(20),
                         "Ariel Security Department",
-                        new String[]{"Yariv"}, randomPastDates.remove(0)
+                        new String[]{"Omer"}, randomPastDates.remove(0)
                 ),
                 new Task(
                         "Prepare lab report 1",
