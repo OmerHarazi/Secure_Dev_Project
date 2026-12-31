@@ -34,12 +34,12 @@ public class UsersController {
         return ResponseEntity.ok(new CsrfTokenResponse(token.getToken(), token.toString(), token.getHeaderName(), token.getParameterName()));
     }
 
-    public record NewUserCreationFields(@NotNull Name username, @NotNull Name password) {}
+    public record NewUserCreationFields(@NotNull Name username, @NotNull Name password, @NotNull String role) {}
     public record ErrorCreatingUser(String error) {}
     public record UserCreationSuccess(String redirectTo) {}
 
     @PostMapping("/register")
-    public ResponseEntity registerNewUser(
+    public ResponseEntity<?> registerNewUser(
             @Valid @RequestBody NewUserCreationFields request
     ) {
         try {

@@ -16,7 +16,6 @@ public class UsersStorage {
     public UserAccount createUser(String username, String password, String role) {
         UserAccount newAccount = new UserAccount(username, password, role);
         m_users.put(username, newAccount);
-
         return newAccount;
     }
 }

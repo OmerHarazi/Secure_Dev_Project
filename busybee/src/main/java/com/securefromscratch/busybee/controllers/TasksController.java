@@ -1,5 +1,6 @@
 package com.securefromscratch.busybee.controllers;
 
+import com.securefromscratch.busybee.auth.TaskAuth;
 import com.securefromscratch.busybee.safety.Name;
 import com.securefromscratch.busybee.storage.Task;
 import com.securefromscratch.busybee.safety.TaskDescription;
@@ -11,7 +12,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.GrantedAuthority;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.*;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -53,8 +56,10 @@ public class TasksController {
     public Collection<TaskOut> getTasks(Principal principal) {
         String username = principal == null ? null : principal.getName();
         List<Task> allTasks = m_tasks.getForUser(username);
-        Transformer<Task, TaskOut> transformer = t-> TaskOut.fromTask((Task)t);
-        return CollectionUtils.collect(allTasks, transformer);
+            return m_tasks.getAll().stream()
+            .map(TaskOut::fromTask)
+            .filter(t -> TaskAuth.UserAllowedToViewTask(t, username))
+            .toList();
     }
 
     public record MarkTaskDoneRequest(UUID taskid) {}
@@ -66,6 +71,7 @@ public class TasksController {
     public ResponseEntity<MarkAsDoneResponse> markTaskDone(@RequestBody MarkTaskDoneRequest request) {
         // Validate the request to ensure that the task ID is not null. If it is null, return a bad request response.
         if (request == null || request.taskid() == null) {
+            LOGGER.error("Failed to mark task as done: ", request, new IllegalArgumentException("Task ID cannot be null"));
             return ResponseEntity.badRequest().body(new MarkAsDoneResponse(false));
         }
         // Attempt to mark the task as done using the provided task ID. If successful, return a success response.
@@ -100,14 +106,25 @@ public class TasksController {
     ) {}
 
     public record CreateTaskResponse(UUID taskid) {}
+    
+    //  SecurityContextHolder secHolder //Test code. not needed in production.
+    //  This code retrieves the authorities of the currently authenticated user from the security context and prints them to the console.
+    //  This can be useful for debugging purposes to verify that the user has the expected roles and permissions.
+    // 
+    //  Collection<? extends GrantedAuthority> authorities = SecurityContextHolder.getContext().getAuthentication().getAuthorities();
+    //  for (GrantedAuthority authority : authorities) {
+    //     System.out.println("Authority: " + authority.getAuthority());
+    //  }
 
     @PostMapping("/create")
-    public ResponseEntity<CreateTaskResponse> createTask(@RequestBody CreateTaskRequest request, SecurityContextHolder secHolder) {
-        // Get the authorities of the currently authenticated user from the security context. This is used to determine if the user has the necessary permissions to create a task.
-        Collection<? extends GrantedAuthority> authorities = SecurityContextHolder.getContext().getAuthentication().getAuthorities();
-        for (GrantedAuthority authority : authorities) {
-            System.out.println("Authority: " + authority.getAuthority());
+    public ResponseEntity<CreateTaskResponse> createTask(@RequestBody CreateTaskRequest request, @AuthenticationPrincipal UserDetails user) throws IOException {
+        // Check if the user has the necessary roles to create a task. If not, return a forbidden response.
+        if(!TaskAuth.ContainsRole(user.getAuthorities(), new String[]{"ADMIN", "CREATOR"})) {
+            LOGGER.error("Failed to create task: ", request, new IOException("Forbidden: User does not have permission to create tasks"));
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).body(new CreateTaskResponse(null));
         }
+        // Get the authorities of the currently authenticated user from the security context. This is used to determine if the user has the necessary permissions to create a task.
+        
         // The following checks ensure that the request is valid and that all required fields are present and correctly formatted.
         //  If any of these checks fail, a bad request response is returned.
         if (request == null
@@ -122,6 +139,7 @@ public class TasksController {
 
         // The following check ensures that if a due time is provided, a due date must also be provided.
         if (request.dueDate() == null && request.dueTime() != null) {
+            LOGGER.error("Failed to create task: ", request, new IOException("Bad Request: Due time provided without due date"));
             return ResponseEntity.badRequest().body(new CreateTaskResponse(null));
         } 
 

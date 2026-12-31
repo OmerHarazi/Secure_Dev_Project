@@ -25,17 +25,17 @@ public class SecurityConfig {
         http
             .authorizeHttpRequests(auth -> auth
                     .requestMatchers("/h2-console/**", "/webjars/**", "/favicon.ico", "/acceptance/**", "/public/**").permitAll()
-                    .requestMatchers("/", "/index.html", "/welcome.css", "/register.js", "/busybee.webp", "/sfslogo4_w_white_margins2.png").permitAll() // Allow access to the index page
+                    .requestMatchers("/", "/index.html", "/welcome.css", "/register.js", "/busybee.webp", "/sfslogo4_w_white_margins2.png", "/gencsrftoken").permitAll() // Allow access to the index page
                     .anyRequest().authenticated() // Protect all routes
             )
             .formLogin(form -> form
                     .defaultSuccessUrl("/main/main.html")
                     .permitAll() // Enable the login page
             )
-            .csrf(csrf -> csrf
-                    .ignoringRequestMatchers("/*" ,"/h2-console/**", "/done", "/create") // Disable CSRF for H2 console
-                    .csrfTokenRepository(CookieCsrfTokenRepository.withHttpOnlyFalse())
-            )
+            //.csrf(csrf -> csrf //Removed csrf protection for testing purposes
+            //        .ignoringRequestMatchers("/*" ,"/h2-console/**") // Disable CSRF for H2 console
+            //        .csrfTokenRepository(CookieCsrfTokenRepository.withHttpOnlyFalse())
+            //)
             .headers(headers -> headers
                     .frameOptions(frame -> frame.sameOrigin()) // Allow H2 console to work inside frames
             );

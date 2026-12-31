@@ -21,6 +21,7 @@ public class TasksStorage {
     public List<Task> getAll() {
         return Collections.unmodifiableList(m_tasks);
     }
+    
     public List<Task> getForUser(String username) {
         if (username == null) {
             return Collections.unmodifiableList(m_tasks);

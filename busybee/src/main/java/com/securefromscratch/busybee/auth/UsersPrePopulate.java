@@ -14,9 +14,9 @@ public class UsersPrePopulate {
     @Bean
     CommandLineRunner createUser(UsersStorage usersStorage, PasswordEncoder passwordEncoder) {
         return args -> {
-            createUser("Yariv","1234", "PAID", usersStorage, passwordEncoder);
+            createUser("Omer","1234", "CREATOR", usersStorage, passwordEncoder);
             createUser("Or","1234", "ADMIN", usersStorage, passwordEncoder);
-            createUser("Eyal", "1234", "TRAIL", usersStorage, passwordEncoder);
+            createUser("Eyal", "1234", "TRIAL", usersStorage, passwordEncoder);
         };
     }
 
